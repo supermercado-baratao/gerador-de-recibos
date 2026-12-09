@@ -57,11 +57,36 @@ pnpm test
 
 ## Docker
 
-O `.env` precisa existir antes do build, pois o Vite embute as variáveis no bundle.
+A imagem de produção é publicada no GitHub Container Registry a cada tag `vX.Y.Z` (veja `.github/workflows/release.yml`), para `linux/amd64` e `linux/arm64`. Ela serve o app pelo nginx na porta 3002. Na loja, ela roda pelo [sb-servidor](https://github.com/supermercado-baratao/sb-servidor).
+
+A configuração do Firebase não fica no bundle: ela é lida das variáveis de ambiente quando o container inicia, então a mesma imagem serve para qualquer projeto. As variáveis têm os mesmos nomes do `.env.example`:
+
+```sh
+docker run -d -p 3002:3002 --env-file .env ghcr.io/supermercado-baratao/gerador-de-recibos
+```
+
+Ou, com o `compose.yml`:
 
 ```sh
 pnpm services:up
 ```
+
+Para fixar uma versão, defina `GERADOR_DE_RECIBOS_VERSION=1.0.0` no `.env`. Para construir a imagem a partir do código local:
+
+```sh
+docker compose -f compose.dev.yml up -d --build
+```
+
+### Publicando uma versão
+
+Atualize a versão do `package.json`, faça o commit e crie a tag correspondente:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+O workflow confere se a tag bate com o `package.json`, testa a imagem e cria o release.
 
 ## Licença
 

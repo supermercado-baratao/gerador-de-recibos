@@ -2,7 +2,9 @@ import { type FirebaseOptions, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
-const env = import.meta.env
+// Na imagem Docker a configuração vem do config.js gerado na inicialização;
+// no `pnpm dev` e nos testes, do .env
+const env = { ...import.meta.env, ...window.__CONFIG__ }
 
 const firebaseConfig: FirebaseOptions = {
   apiKey: env.VITE_API_KEY,
