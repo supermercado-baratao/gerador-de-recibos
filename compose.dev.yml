@@ -1,0 +1,7 @@
+# Build local da imagem de produção: docker compose -f compose.dev.yml up -d --build
+services:
+  app:
+    build: .
+    ports:
+      - '3002:3002'
+    env_file: .env

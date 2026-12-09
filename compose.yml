@@ -1,5 +1,8 @@
 services:
   app:
-    build: .
+    image: ghcr.io/supermercado-baratao/gerador-de-recibos:${GERADOR_DE_RECIBOS_VERSION:-latest}
     ports:
       - '3002:3002'
+    # Configuração do Firebase, lida na inicialização do container
+    env_file: .env
+    restart: unless-stopped
