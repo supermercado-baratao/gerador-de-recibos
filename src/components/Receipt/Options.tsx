@@ -10,6 +10,7 @@ import {
   TVacationReceipt
 } from '@/types'
 
+import { getEndDateError } from './date'
 import * as S from './styles'
 
 type TBasicOptionProps = {
@@ -83,6 +84,7 @@ export const Vacation = ({
     <Period
       date={date}
       endDate={endDate}
+      endDateError={getEndDateError(date, endDate)}
       period={period}
       handleDate={handleDateChange}
       handleEndDate={handleEndDateChange}
@@ -130,6 +132,7 @@ export const ProportionalVacation = ({
     <Period
       date={date}
       endDate={endDate}
+      endDateError={getEndDateError(date, endDate)}
       period={period}
       handleDate={handleDateChange}
       handleEndDate={handleEndDateChange}
@@ -178,6 +181,7 @@ export const ProportionalThirteenth = ({
     <Period
       date={date}
       endDate={endDate}
+      endDateError={getEndDateError(date, endDate)}
       period={period}
       handleDate={handleDateChange}
       handleEndDate={handleEndDateChange}

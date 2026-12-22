@@ -9,6 +9,7 @@ import { InputDate } from '../InputDate'
 export type TPeriodProps = {
   date: string
   endDate: string
+  endDateError?: string
   period: string
   handleDate(e: Dayjs): void
   handleEndDate(e: Dayjs): void
@@ -18,6 +19,7 @@ export type TPeriodProps = {
 export const Period = ({
   date,
   endDate,
+  endDateError,
   period,
   handleDate,
   handleEndDate,
@@ -38,6 +40,9 @@ export const Period = ({
           label="Data Final"
           value={endDate}
           onChange={handleEndDate}
+          slotProps={{
+            textField: { error: !!endDateError, helperText: endDateError }
+          }}
         />
         <TextField
           name="period"

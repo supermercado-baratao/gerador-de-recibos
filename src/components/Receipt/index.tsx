@@ -1,9 +1,5 @@
-// TODO: os valores derivados (período, 1/3, valor líquido) são recalculados
-// em cadeia por efeitos; mover esses cálculos para os handlers de mudança.
-/* eslint-disable react-hooks/set-state-in-effect */
 import { FormControl, InputLabel, SelectChangeEvent } from '@mui/material'
-import { Dayjs } from 'dayjs'
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 import { ValidationError } from 'yup'
 
 import { Loader, Select, StepLayout } from '@/components'
@@ -11,27 +7,14 @@ import type { TReceiptData, TReceiptType } from '@/models'
 import { openReceiptsPdf } from '@/pdf'
 import { useAlertStore, useAppStore } from '@/stores'
 import { TSalary } from '@/types'
-import { formatCurrencyToNumber, formatDate, omitMetadata } from '@/utils'
+import { formatDate, omitMetadata } from '@/utils'
 
-import {
-  currentDate,
-  getEndDate,
-  getNumberOfMonths,
-  getPeriod,
-  getYearMonth
-} from './date'
 import {
   ProportionalThirteenth,
   ProportionalVacation,
   SalaryOrThirteenth,
   Vacation
 } from './Options'
-import {
-  getNetValue,
-  getOneThird,
-  getProportionalNetValue,
-  getProportionalOneThird
-} from './receipt'
 import { SalaryBatch } from './SalaryBatch'
 import {
   proportionalThirteenthSchema,
@@ -40,6 +23,7 @@ import {
   vacationSchema
 } from './schemas'
 import { selectItems } from './select-items'
+import { useReceiptForm } from './use-receipt-form'
 import { useSalaryBatch } from './use-salary-batch'
 
 type TReceiptProps = {
@@ -64,63 +48,29 @@ export const Receipt = ({
   const { alert } = useAlertStore()
 
   const [option, setOption] = useState(0)
-  const [date, setDate] = useState(currentDate)
-  const [endDate, setEndDate] = useState(getEndDate(currentDate))
-  const [period, setPeriod] = useState(getPeriod(date, endDate))
-  const [salary, setSalary] = useState(salaries?.[0]?.salary ?? 0)
-  const [oneThird, setOneThird] = useState(getOneThird(salary))
-  const [proportionalOneThird, setProportionalOneThird] = useState(
-    getProportionalOneThird(salary, 1)
-  )
-  const [netValue, setNetValue] = useState(
-    getNetValue({ salary, oneThird, months: 1 })
-  )
-  const [proportionalNetValue, setProportionalNetValue] = useState(
-    getProportionalNetValue({ salary, months: 1 })
-  )
-  const [isLocked, setIsLocked] = useState(false)
-  const salaryBatch = useSalaryBatch(salaries)
-
-  const numberOfMonths = getNumberOfMonths(date, endDate)
-  const updatedNetValue = getNetValue({
+  const {
+    date,
+    endDate,
+    period,
     salary,
     oneThird,
-    months: numberOfMonths
-  })
-  const updatedProportionalNetValue = getProportionalNetValue({
-    salary,
-    months: numberOfMonths
-  })
-  const updatedProportionalVacationNetValue =
-    proportionalNetValue + proportionalOneThird
-
-  useEffect(() => {
-    if (!salaries || isLocked) return
-    const yearMonth = getYearMonth(date)
-    setSalary(
-      salaries.find(({ yearMonth: ym }) => ym === yearMonth)?.salary || 0
-    )
-  }, [date, salaries, isLocked])
-
-  useEffect(() => {
-    const endDate = getEndDate(date)
-    setEndDate(endDate)
-    setPeriod(getPeriod(date, endDate))
-  }, [date])
-
-  useEffect(() => {
-    setPeriod(getPeriod(date, endDate))
-    setNetValue(updatedNetValue)
-    setProportionalNetValue(updatedProportionalNetValue)
-  }, [date, endDate, updatedNetValue, updatedProportionalNetValue])
-
-  useEffect(() => {
-    const oneThird = getOneThird(salary)
-    setOneThird(oneThird)
-    setProportionalOneThird(getProportionalOneThird(salary, numberOfMonths))
-    setNetValue(updatedNetValue)
-    setProportionalNetValue(updatedProportionalNetValue)
-  }, [salary, updatedNetValue, updatedProportionalNetValue, numberOfMonths])
+    netValue,
+    proportionalValue,
+    proportionalOneThird,
+    proportionalVacationNetValue,
+    isLocked,
+    handleDateChange,
+    handleEndDateChange,
+    handlePeriodChange,
+    handleSalaryChange,
+    handleOneThirdChange,
+    handleNetValueChange,
+    handleProportionalValueChange,
+    handleProportionalOneThirdChange,
+    handleProportionalVacationNetValueChange,
+    handleLockClick
+  } = useReceiptForm(option, salaries)
+  const salaryBatch = useSalaryBatch(salaries)
 
   useEffect(() => {
     if (isError) {
@@ -133,54 +83,6 @@ export const Receipt = ({
 
   const handleOptionChange = (e: SelectChangeEvent<unknown>) => {
     setOption(Number(e.target.value))
-  }
-
-  const handleDateChange = (e: Dayjs) => {
-    setDate(e.format('YYYY-MM-DD'))
-  }
-
-  const handleEndDateChange = (e: Dayjs) => {
-    setEndDate(e.format('YYYY-MM-DD'))
-  }
-
-  const handlePeriodChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setPeriod(e.target.value)
-  }
-
-  const handleSalaryChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSalary(formatCurrencyToNumber(e.target.value))
-  }
-
-  const handleOneThirdChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setOneThird(formatCurrencyToNumber(e.target.value))
-  }
-
-  const handleProportionalOneThirdChange = (
-    e: ChangeEvent<HTMLInputElement>
-  ) => {
-    setProportionalOneThird(formatCurrencyToNumber(e.target.value))
-  }
-
-  const handleNetValueChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setNetValue(formatCurrencyToNumber(e.target.value))
-  }
-
-  const handleProportionalNetValueChange = (
-    e: ChangeEvent<HTMLInputElement>
-  ) => {
-    setProportionalNetValue(formatCurrencyToNumber(e.target.value))
-  }
-
-  const handleProportionalVacationNetValueChange = (
-    e: ChangeEvent<HTMLInputElement>
-  ) => {
-    setProportionalNetValue(
-      formatCurrencyToNumber(e.target.value) - proportionalOneThird
-    )
-  }
-
-  const handleLockClick = () => {
-    setIsLocked(!isLocked)
   }
 
   const components: {
@@ -238,9 +140,9 @@ export const Receipt = ({
         endDate,
         period,
         salary,
-        proportionalValue: proportionalNetValue,
+        proportionalValue,
         proportionalOneThird,
-        proportionalNetValue: updatedProportionalVacationNetValue
+        proportionalNetValue: proportionalVacationNetValue
       },
       title: 'Recibo de Férias Proporcionais',
       component: (
@@ -249,15 +151,15 @@ export const Receipt = ({
           endDate={endDate}
           period={period}
           salary={salary}
-          proportionalValue={proportionalNetValue}
+          proportionalValue={proportionalValue}
           proportionalOneThird={proportionalOneThird}
-          proportionalNetValue={updatedProportionalVacationNetValue}
+          proportionalNetValue={proportionalVacationNetValue}
           isLocked={isLocked}
           handleDateChange={handleDateChange}
           handleEndDateChange={handleEndDateChange}
           handlePeriodChange={handlePeriodChange}
           handleSalaryChange={handleSalaryChange}
-          handleProportionalValueChange={handleProportionalNetValueChange}
+          handleProportionalValueChange={handleProportionalValueChange}
           handleProportionalOneThirdChange={handleProportionalOneThirdChange}
           handleProportionalNetValueChange={
             handleProportionalVacationNetValueChange
@@ -285,7 +187,13 @@ export const Receipt = ({
     {
       type: 'proportional-thirteenth',
       schema: proportionalThirteenthSchema,
-      data: { date, endDate, period, salary, proportionalNetValue },
+      data: {
+        date,
+        endDate,
+        period,
+        salary,
+        proportionalNetValue: proportionalValue
+      },
       title: 'Recibo de Décimo Terceiro Proporcional',
       component: (
         <ProportionalThirteenth
@@ -293,13 +201,13 @@ export const Receipt = ({
           endDate={endDate}
           period={period}
           salary={salary}
-          proportionalNetValue={proportionalNetValue}
+          proportionalNetValue={proportionalValue}
           isLocked={isLocked}
           handleDateChange={handleDateChange}
           handleEndDateChange={handleEndDateChange}
           handlePeriodChange={handlePeriodChange}
           handleSalaryChange={handleSalaryChange}
-          handleProportionalNetValueChange={handleProportionalNetValueChange}
+          handleProportionalNetValueChange={handleProportionalValueChange}
           handleLockClick={handleLockClick}
         />
       )
