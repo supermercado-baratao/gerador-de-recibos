@@ -5,3 +5,9 @@ export const Wrapper: SxProps<Theme> = {
     mb: 2
   }
 }
+
+export const Columns: SxProps<Theme> = {
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+  columnGap: 2
+}

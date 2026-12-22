@@ -17,6 +17,7 @@ const hoisted = vi.hoisted(() => ({
       'findUniqueById',
       'findMany',
       'create',
+      'createMany',
       'createWithId',
       'update',
       'deleteUniqueById'
@@ -59,6 +60,20 @@ const defaultImpls = {
     } as TDoc
     collectionOf(path).set(doc.id, doc)
     return Promise.resolve(doc)
+  },
+  createMany: ({ data, path }: { data: object[]; path: string }) => {
+    const timestamp = now()
+    const docs = data.map(
+      (item) =>
+        ({
+          ...item,
+          id: crypto.randomUUID(),
+          createdAt: timestamp,
+          updatedAt: timestamp
+        }) as TDoc
+    )
+    docs.forEach((doc) => collectionOf(path).set(doc.id, doc))
+    return Promise.resolve(docs)
   },
   createWithId: ({ data, path }: { data: { id: string }; path: string }) => {
     const doc = { ...data, createdAt: now(), updatedAt: now() } as TDoc

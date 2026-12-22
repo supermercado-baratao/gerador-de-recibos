@@ -23,6 +23,22 @@ export const useReceiptMutation = () => {
     }
   })
 
+  const { mutate: createReceipts } = useMutation({
+    mutationFn: receiptModel.createMany,
+    onSuccess: (receipts) => {
+      receipts.forEach((receipt) =>
+        upsertInArrayCache(queryClient, QUERY_KEY, receipt)
+      )
+      alert({
+        severity: 'success',
+        title: `${receipts.length} recibos salvos com sucesso!`
+      })
+    },
+    onError: () => {
+      alert({ severity: 'error', title: 'Erro ao salvar recibos' })
+    }
+  })
+
   const { mutate: deleteReceipt } = useMutation({
     mutationFn: receiptModel.deleteUniqueById,
     onSuccess: (id) => {
@@ -34,5 +50,5 @@ export const useReceiptMutation = () => {
     }
   })
 
-  return { createReceipt, deleteReceipt }
+  return { createReceipt, createReceipts, deleteReceipt }
 }

@@ -11,6 +11,11 @@ export const endDateIsGreater = (date: string, endDate: string) => {
   return formatDateToUTC(date) < formatDateToUTC(endDate)
 }
 
+export const END_DATE_ERROR = 'Data final deve ser maior que a data inicial'
+
+export const getEndDateError = (date: string, endDate: string) =>
+  endDateIsGreater(date, endDate) ? undefined : END_DATE_ERROR
+
 export const getYearMonth = (date: string) => dayjs(date).format('YYYY-MM')
 
 export const getEndDate = (date: string) =>
@@ -19,7 +24,7 @@ export const getEndDate = (date: string) =>
 const DAYS_IN_MONTH = 30
 
 const getNumberOfDays = (date: string, endDate: string) =>
-  dayjs(endDate).diff(dayjs(date), 'day')
+  Math.max(0, dayjs(endDate).diff(dayjs(date), 'day'))
 
 export const getNumberOfMonths = (date: string, endDate: string) =>
   getNumberOfDays(date, endDate) / DAYS_IN_MONTH

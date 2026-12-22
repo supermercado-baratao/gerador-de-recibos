@@ -1,6 +1,6 @@
 import * as yup from 'yup'
 
-import { endDateIsGreater } from './date'
+import { END_DATE_ERROR, endDateIsGreater } from './date'
 
 export const salaryOrThirteenthSchema = yup.object().shape({
   date: yup.string().required('Data é obrigatória'),
@@ -15,10 +15,8 @@ export const vacationSchema = yup.object().shape({
   endDate: yup
     .string()
     .required('Data final é obrigatória')
-    .test(
-      'is-greater',
-      'Data final deve ser maior que a data inicial',
-      (endDate, ctx) => endDateIsGreater(ctx.parent.date, endDate)
+    .test('is-greater', END_DATE_ERROR, (endDate, ctx) =>
+      endDateIsGreater(ctx.parent.date, endDate)
     ),
   period: yup.string().required('Período é obrigatório'),
   salary: yup
@@ -40,10 +38,8 @@ export const proportionalVacationSchema = yup.object().shape({
   endDate: yup
     .string()
     .required('Data final é obrigatória')
-    .test(
-      'is-greater',
-      'Data final deve ser maior que a data inicial',
-      (endDate, ctx) => endDateIsGreater(ctx.parent.date, endDate)
+    .test('is-greater', END_DATE_ERROR, (endDate, ctx) =>
+      endDateIsGreater(ctx.parent.date, endDate)
     ),
   period: yup.string().required('Período é obrigatório'),
   salary: yup
@@ -69,10 +65,8 @@ export const proportionalThirteenthSchema = yup.object().shape({
   endDate: yup
     .string()
     .required('Data final é obrigatória')
-    .test(
-      'is-greater',
-      'Data final deve ser maior que a data inicial',
-      (endDate, ctx) => endDateIsGreater(ctx.parent.date, endDate)
+    .test('is-greater', END_DATE_ERROR, (endDate, ctx) =>
+      endDateIsGreater(ctx.parent.date, endDate)
     ),
   period: yup.string().required('Período é obrigatório'),
   salary: yup
