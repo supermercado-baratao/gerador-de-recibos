@@ -4,6 +4,10 @@ export const selectItems = [
     value: 0
   },
   {
+    name: 'Salário (vários meses)',
+    value: 5
+  },
+  {
     name: 'Férias',
     value: 1
   },

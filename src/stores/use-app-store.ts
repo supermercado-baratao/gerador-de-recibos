@@ -27,6 +27,7 @@ type TAppStore = TAppData & {
   deleteEmployee: (id: string) => void
 
   createReceipt: (receipt: TCreateData<TReceipt>) => void
+  createReceipts: (receipts: TCreateData<TReceipt>[]) => void
   deleteReceipt: (id: string) => void
 
   employeeId: string | null
@@ -53,6 +54,7 @@ export const useAppStore = create<TAppStore>((set) => ({
   deleteEmployee: () => {},
 
   createReceipt: () => {},
+  createReceipts: () => {},
   deleteReceipt: () => {},
 
   setEmployeeId: (id) => set({ employeeId: id })

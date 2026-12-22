@@ -15,7 +15,7 @@ export const useAppHandler = () => {
   const { updateCompany } = useCompanyMutation()
   const { createEmployee, updateEmployee, deleteEmployee } =
     useEmployeeMutation()
-  const { createReceipt, deleteReceipt } = useReceiptMutation()
+  const { createReceipt, createReceipts, deleteReceipt } = useReceiptMutation()
 
   const isFetching = useIsFetching({
     predicate: ({ queryKey }) => queryKey[0] !== 'getSalaries'
@@ -39,6 +39,7 @@ export const useAppHandler = () => {
       updateEmployee,
       deleteEmployee,
       createReceipt,
+      createReceipts,
       deleteReceipt
     })
   }, [
@@ -47,6 +48,7 @@ export const useAppHandler = () => {
     updateEmployee,
     deleteEmployee,
     createReceipt,
+    createReceipts,
     deleteReceipt
   ])
 

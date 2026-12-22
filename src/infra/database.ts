@@ -9,7 +9,8 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
-  updateDoc
+  updateDoc,
+  writeBatch
 } from 'firebase/firestore'
 
 import type { TCreateData, TUpdateData } from '@/types'
@@ -62,6 +63,25 @@ const create = async <T>({
   return { ...data, id: docRef.id, createdAt: now, updatedAt: now } as T
 }
 
+// Grava todos os documentos ou nenhum
+const createMany = async <T>({
+  data,
+  path
+}: {
+  data: TCreateData<T>[]
+  path: string
+}): Promise<T[]> => {
+  const batch = writeBatch(firestore)
+  const now = Timestamp.now()
+  const items = data.map((item) => {
+    const docRef = doc(collection(firestore, path))
+    batch.set(docRef, { ...item, id: docRef.id, ...writeTimestamps() })
+    return { ...item, id: docRef.id, createdAt: now, updatedAt: now } as T
+  })
+  await batch.commit()
+  return items
+}
+
 const createWithId = async <T>({
   data,
   path
@@ -107,6 +127,7 @@ export const database = {
   findUniqueById,
   findMany,
   create,
+  createMany,
   createWithId,
   update,
   deleteUniqueById

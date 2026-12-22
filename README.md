@@ -4,6 +4,10 @@ Aplicação para gerar recibos simplificados de salário, férias e décimo terc
 
 ![Preview](./.github/preview.gif)
 
+## Recibos de vários meses
+
+No tipo de recibo **Salário (vários meses)**, escolha o mês inicial, o mês final e o dia do pagamento (ex.: dia 10, de junho a dezembro). Quando o dia cai no domingo, a data passa para segunda-feira, é antecipada para sábado ou é mantida, conforme a opção escolhida. A data e o salário de cada mês podem ser ajustados antes de gerar. O resultado é um único PDF, com um recibo por página, e cada recibo é salvo separadamente no histórico.
+
 ## Tecnologias
 
 - [Vite Boilerplate](https://github.com/diasjoaovitor/vite-boilerplate)

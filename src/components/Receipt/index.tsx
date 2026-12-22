@@ -8,10 +8,10 @@ import { ValidationError } from 'yup'
 
 import { Loader, Select, StepLayout } from '@/components'
 import type { TReceiptData, TReceiptType } from '@/models'
-import { openReceiptPdf } from '@/pdf'
+import { openReceiptsPdf } from '@/pdf'
 import { useAlertStore, useAppStore } from '@/stores'
 import { TSalary } from '@/types'
-import { formatCurrencyToNumber, omitMetadata } from '@/utils'
+import { formatCurrencyToNumber, formatDate, omitMetadata } from '@/utils'
 
 import {
   currentDate,
@@ -32,6 +32,7 @@ import {
   getProportionalNetValue,
   getProportionalOneThird
 } from './receipt'
+import { SalaryBatch } from './SalaryBatch'
 import {
   proportionalThirteenthSchema,
   proportionalVacationSchema,
@@ -39,6 +40,7 @@ import {
   vacationSchema
 } from './schemas'
 import { selectItems } from './select-items'
+import { useSalaryBatch } from './use-salary-batch'
 
 type TReceiptProps = {
   isLoading: boolean
@@ -58,6 +60,7 @@ export const Receipt = ({
     (state) => state.employees.find(({ id }) => id === state.employeeId) ?? null
   )
   const createReceipt = useAppStore((state) => state.createReceipt)
+  const createReceipts = useAppStore((state) => state.createReceipts)
   const { alert } = useAlertStore()
 
   const [option, setOption] = useState(0)
@@ -76,6 +79,7 @@ export const Receipt = ({
     getProportionalNetValue({ salary, months: 1 })
   )
   const [isLocked, setIsLocked] = useState(false)
+  const salaryBatch = useSalaryBatch(salaries)
 
   const numberOfMonths = getNumberOfMonths(date, endDate)
   const updatedNetValue = getNetValue({
@@ -183,7 +187,7 @@ export const Receipt = ({
     type: TReceiptType
     title: string
     schema: { validate: (data: TReceiptData) => Promise<unknown> }
-    data: TReceiptData
+    data: TReceiptData | TReceiptData[]
     component: React.ReactNode
   }[] = [
     {
@@ -299,6 +303,13 @@ export const Receipt = ({
           handleLockClick={handleLockClick}
         />
       )
+    },
+    {
+      type: 'salary',
+      schema: salaryOrThirteenthSchema,
+      data: salaryBatch.rows.map(({ date, salary }) => ({ date, salary })),
+      title: 'Recibo de Salário',
+      component: <SalaryBatch {...salaryBatch} />
     }
   ]
 
@@ -321,23 +332,37 @@ export const Receipt = ({
       return
     }
     const { type, title, schema, data } = components[option]
-    schema
-      .validate(data)
+    const items = [data].flat()
+    if (items.length === 0) {
+      alert({
+        severity: 'error',
+        title: 'Erro ao gerar os recibos',
+        description: 'Verifique o mês inicial e o mês final'
+      })
+      return
+    }
+    const validateItem = (item: TReceiptData) =>
+      schema.validate(item).catch((error: ValidationError) => {
+        if (items.length === 1) throw error
+        throw new Error(`${formatDate(item.date)}: ${error.message}`)
+      })
+    Promise.all(items.map(validateItem))
       .then(() => {
-        const receipt = {
+        const receipts = items.map((item) => ({
           employeeId: employee.id,
           type,
           title,
           company: omitMetadata(company),
           employee: omitMetadata(employee),
-          data
-        }
-        createReceipt(receipt)
+          data: item
+        }))
+        if (receipts.length === 1) createReceipt(receipts[0])
+        else createReceipts(receipts)
         // Abre o PDF de forma síncrona após o clique (sem aguardar o banco)
         // para que o navegador não bloqueie a nova janela.
-        openReceiptPdf(receipt)
+        openReceiptsPdf(receipts)
       })
-      .catch((error: ValidationError) => {
+      .catch((error: Error) => {
         alert({
           severity: 'error',
           title: 'Erro ao gerar o recibo',

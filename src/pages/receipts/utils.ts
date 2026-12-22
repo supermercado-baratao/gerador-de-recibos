@@ -19,4 +19,9 @@ export const getReceiptAmount = ({ type, data }: TReceipt) => {
 }
 
 export const sortByNewest = (receipts: TReceipt[]) =>
-  [...receipts].sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis())
+  [...receipts].sort(
+    (a, b) =>
+      b.createdAt.toMillis() - a.createdAt.toMillis() ||
+      // Recibos gerados juntos têm a mesma emissão
+      b.data.date.localeCompare(a.data.date)
+  )
