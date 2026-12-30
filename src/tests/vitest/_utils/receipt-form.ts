@@ -8,7 +8,8 @@ import { selectOption } from './select-option'
 
 const [maria] = employeesData
 
-export const openForm = async (type: string) => {
+// Abre a etapa do recibo sem aguardar o campo de salário
+export const openDocumentForm = async (type: string) => {
   createUser()
   populateDatabase()
   const user = userEvent.setup()
@@ -16,6 +17,11 @@ export const openForm = async (type: string) => {
   await selectOption(user, 'Funcionário', maria.name)
   await user.click(screen.getByRole('button', { name: 'Próximo' }))
   await selectOption(user, 'Tipo de recibo', type)
+  return user
+}
+
+export const openForm = async (type: string) => {
+  const user = await openDocumentForm(type)
   await waitFor(() => {
     expect(screen.getByLabelText('Salário')).toHaveValue('R$ 1.621,00')
   })

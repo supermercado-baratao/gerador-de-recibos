@@ -22,5 +22,13 @@ export const selectItems = [
   {
     name: 'Décimo Terceiro Proporcional',
     value: 4
+  },
+  {
+    name: 'Acordo Amigável',
+    value: 6
+  },
+  {
+    name: 'Carta de Recomendação',
+    value: 7
   }
 ]

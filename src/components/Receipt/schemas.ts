@@ -78,3 +78,25 @@ export const proportionalThirteenthSchema = yup.object().shape({
     .required('Valor líquido é obrigatório')
     .min(1, 'Valor líquido deve ser maior que 0')
 })
+
+export const friendlyAgreementSchema = yup.object().shape({
+  date: yup.string().required('Data é obrigatória'),
+  amount: yup
+    .number()
+    .required('Valor recebido é obrigatório')
+    .moreThan(0, 'Valor recebido deve ser maior que 0')
+})
+
+export const recommendationLetterSchema = yup.object().shape({
+  treatment: yup.string().required('Tratamento é obrigatório'),
+  date: yup.string().required('Data de admissão é obrigatória'),
+  endDate: yup
+    .string()
+    .required('Data de saída é obrigatória')
+    .test(
+      'is-greater',
+      END_DATE_ERROR,
+      (endDate, ctx) =>
+        !ctx.parent.date || endDateIsGreater(ctx.parent.date, endDate)
+    )
+})

@@ -21,7 +21,7 @@ export const InputDate = ({ value, onChange, ...rest }: TInputDateProps) => (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="pt-br">
       <DatePicker
         {...rest}
-        value={dayjs(value)}
+        value={value ? dayjs(value) : null}
         onChange={(date) => {
           if (date?.isValid()) onChange(date)
         }}

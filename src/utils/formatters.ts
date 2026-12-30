@@ -1,3 +1,5 @@
+import 'dayjs/locale/pt-br'
+
 import dayjs from 'dayjs'
 import extenso from 'extenso'
 
@@ -21,4 +23,11 @@ export const formatToExtensive = (value: number) => {
 
 export const formatDate = (date: string) => {
   return dayjs(date).format('DD/MM/YYYY')
+}
+
+// Ex.: 10 de fevereiro de 2020
+export const formatLongDate = (date: string) => {
+  const value = dayjs(date).locale('pt-br')
+  const day = value.date() === 1 ? '1º' : value.date()
+  return `${day} de ${value.format('MMMM [de] YYYY')}`
 }
