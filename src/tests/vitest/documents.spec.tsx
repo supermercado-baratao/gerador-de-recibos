@@ -49,6 +49,7 @@ describe('Acordo amigável', () => {
     const pdf = getPdfText()
     expect(pdf).toContain('Valor Recebido: R$ 5.000,00')
     expect(pdf).toContain('Data: 28/09/2024')
+    expect(pdf).toContain('RG: ')
     expect(pdf).toContain(
       'Eu, Maria da Silva, declaro para os devidos fins que recebi a quantia de R$ 5.000,00 (cinco mil reais), referente ao pagamento amigável acordado com meu empregador, Mercado Bom Preço. Este valor compreende o acerto de férias, terço de férias, décimo terceiro salário e saldo de salário, conforme'
     )
@@ -84,7 +85,7 @@ describe('Acordo amigável', () => {
     expect(pdfMock.createPdf).not.toHaveBeenCalled()
   })
 
-  test('acordo antigo, sem itens salvos, mantém o texto completo', async () => {
+  test('acordo antigo sem itens mantém o texto completo e omite o RG vazio', async () => {
     createUser()
     populateDatabase()
     seedCollection('receipts', [
@@ -96,7 +97,7 @@ describe('Acordo amigável', () => {
         company: companyData,
         employee: {
           name: 'João Souza',
-          rg: '98.765.432-10',
+          rg: '',
           cpf: '111.444.777-35'
         },
         data: { date: '2024-09-28', amount: 5000 }
@@ -106,9 +107,12 @@ describe('Acordo amigável', () => {
     renderApp('/receipts')
     await user.click(await screen.findByRole('button', { name: 'Abrir PDF' }))
 
-    expect(getPdfText()).toContain(
+    const pdf = getPdfText()
+    expect(pdf).toContain(
       'férias, terço de férias, décimo terceiro salário e saldo de salário, conforme'
     )
+    expect(pdf).toContain('CPF: 111.444.777-35')
+    expect(pdf).not.toContain('RG: ')
   })
 
   test('exige o valor recebido', async () => {
