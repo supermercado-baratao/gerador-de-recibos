@@ -12,7 +12,7 @@ No tipo de recibo **Salário (vários meses)**, escolha o mês inicial, o mês f
 
 Ficam no mesmo campo **Tipo de recibo**:
 
-- **Acordo Amigável**: informe a data e o valor recebido. O texto declara a quitação de férias, terço de férias, décimo terceiro e saldo de salário.
+- **Acordo Amigável**: informe a data e o valor recebido e marque os itens que o acordo compreende (férias, terço de férias, décimo terceiro salário e saldo de salário). Todos vêm marcados, e ao menos um é obrigatório.
 - **Carta de Recomendação**: informe o tratamento (Sr. ou Sra.) e as datas de admissão e saída. O **Nome Fantasia**, cadastrado na página Empresa, aparece no cabeçalho quando preenchido.
 
 ## Tecnologias

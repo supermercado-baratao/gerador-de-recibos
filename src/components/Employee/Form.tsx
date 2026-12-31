@@ -154,14 +154,7 @@ export const Form = ({ employee, setStep }: TFormProps) => {
         <Controller
           control={control}
           name="rg"
-          render={({ field }) => (
-            <InputRg
-              {...field}
-              label="RG"
-              error={!!errors.rg}
-              helperText={errors.rg?.message}
-            />
-          )}
+          render={({ field }) => <InputRg {...field} label="RG (opcional)" />}
         />
         <InputMask
           label="CPF"

@@ -21,7 +21,7 @@ describe('Funcionários', () => {
     ).toHaveTextContent('Novo funcionário')
 
     await user.type(screen.getByLabelText('Nome Completo'), 'Ana Pereira')
-    await user.type(screen.getByLabelText('RG'), '1234567890')
+    await user.type(screen.getByLabelText('RG (opcional)'), '1234567890')
     await user.type(screen.getByLabelText('CPF'), '52998224725')
     await user.click(screen.getByRole('button', { name: 'Próximo' }))
 
@@ -40,6 +40,27 @@ describe('Funcionários', () => {
     ])
   })
 
+  test('cadastra um funcionário sem RG', async () => {
+    createUser()
+    populateDatabase({ withEmployees: false })
+    const user = userEvent.setup()
+    renderApp('/')
+
+    await user.type(
+      await screen.findByLabelText('Nome Completo'),
+      'Ana Pereira'
+    )
+    await user.type(screen.getByLabelText('CPF'), '52998224725')
+    await user.click(screen.getByRole('button', { name: 'Próximo' }))
+
+    expect(
+      await screen.findByText('Funcionário criado com sucesso!')
+    ).toBeInTheDocument()
+    expect(getSeededCollection('employees')).toEqual([
+      expect.objectContaining({ name: 'Ana Pereira', rg: '' })
+    ])
+  })
+
   test('valida CPF inválido e CPF já cadastrado', async () => {
     createUser()
     populateDatabase()
@@ -47,7 +68,7 @@ describe('Funcionários', () => {
     renderApp('/')
 
     await user.type(await screen.findByLabelText('Nome Completo'), 'Ana')
-    await user.type(screen.getByLabelText('RG'), '1234567890')
+    await user.type(screen.getByLabelText('RG (opcional)'), '1234567890')
     await user.type(screen.getByLabelText('CPF'), '12345678900')
     await user.click(screen.getByRole('button', { name: 'Próximo' }))
     expect(await screen.findByText('CPF inválido')).toBeInTheDocument()

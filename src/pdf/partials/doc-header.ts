@@ -1,4 +1,4 @@
-import { Content } from 'pdfmake/interfaces'
+import { Content, TableCell } from 'pdfmake/interfaces'
 
 import type { TCompany, TEmployee } from '@/models'
 import type { TCreateData } from '@/types'
@@ -8,6 +8,17 @@ export type TDocHeader = {
   company: TCreateData<TCompany>
   employee: TCreateData<TEmployee>
 }
+
+// O RG é opcional: sem ele, o CPF ocupa a linha inteira
+const rgCell = (rg: string): TableCell[] =>
+  rg
+    ? [
+        {
+          text: [{ text: 'RG: ', style: 'label' }, rg],
+          border: [true, false, true, true]
+        }
+      ]
+    : []
 
 export const docHeader = (data: TDocHeader): Content[] => [
   {
@@ -102,7 +113,7 @@ export const docHeader = (data: TDocHeader): Content[] => [
   },
   {
     table: {
-      widths: ['*', '*'],
+      widths: data.employee.rg ? ['*', '*'] : ['*'],
       body: [
         [
           {
@@ -115,16 +126,7 @@ export const docHeader = (data: TDocHeader): Content[] => [
             ],
             border: [true, false, true, true]
           },
-          {
-            text: [
-              {
-                text: 'RG: ',
-                style: 'label'
-              },
-              data.employee.rg
-            ],
-            border: [true, false, true, true]
-          }
+          ...rgCell(data.employee.rg)
         ]
       ]
     }
