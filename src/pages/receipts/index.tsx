@@ -78,38 +78,41 @@ export const Receipts = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filteredReceipts.map((receipt) => (
-                  <TableRow key={receipt.id}>
-                    <TableCell>
-                      {receipt.createdAt.toDate().toLocaleDateString('pt-BR')}
-                    </TableCell>
-                    <TableCell>{receipt.employee.name}</TableCell>
-                    <TableCell>{receipt.title}</TableCell>
-                    <TableCell>{formatDate(receipt.data.date)}</TableCell>
-                    <TableCell align="right">
-                      {formatCurrency(getReceiptAmount(receipt))}
-                    </TableCell>
-                    <TableCell align="right">
-                      <Tooltip title="Abrir PDF">
-                        <IconButton
-                          aria-label="Abrir PDF"
-                          onClick={() => handleOpenClick(receipt)}
-                        >
-                          <PictureAsPdf />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Excluir recibo">
-                        <IconButton
-                          aria-label="Excluir recibo"
-                          color="error"
-                          onClick={() => handleDeleteClick(receipt)}
-                        >
-                          <Delete />
-                        </IconButton>
-                      </Tooltip>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {filteredReceipts.map((receipt) => {
+                  const amount = getReceiptAmount(receipt)
+                  return (
+                    <TableRow key={receipt.id}>
+                      <TableCell>
+                        {receipt.createdAt.toDate().toLocaleDateString('pt-BR')}
+                      </TableCell>
+                      <TableCell>{receipt.employee.name}</TableCell>
+                      <TableCell>{receipt.title}</TableCell>
+                      <TableCell>{formatDate(receipt.data.date)}</TableCell>
+                      <TableCell align="right">
+                        {amount === null ? '—' : formatCurrency(amount)}
+                      </TableCell>
+                      <TableCell align="right">
+                        <Tooltip title="Abrir PDF">
+                          <IconButton
+                            aria-label="Abrir PDF"
+                            onClick={() => handleOpenClick(receipt)}
+                          >
+                            <PictureAsPdf />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Excluir recibo">
+                          <IconButton
+                            aria-label="Excluir recibo"
+                            color="error"
+                            onClick={() => handleDeleteClick(receipt)}
+                          >
+                            <Delete />
+                          </IconButton>
+                        </Tooltip>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
             </Table>
           </TableContainer>

@@ -5,9 +5,11 @@ import { Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import type { TReceipt, TReceiptType } from '@/models'
 import type { TCreateData } from '@/types'
 
+import { friendlyAgreementPdf } from './friendly-agreement'
 import { docStyles, TDocHeader } from './partials'
 import { proportionalThirteenthPdf } from './proportional-thirteenth'
 import { proportionalVacationPdf } from './proportional-vacation'
+import { recommendationLetterPdf } from './recommendation-letter'
 import { salaryPdf } from './salary'
 import { thirteenthSalaryPdf } from './thirteenth-salary.ts'
 import { vacationPdf } from './vacation'
@@ -22,7 +24,9 @@ const builders: Record<
   vacation: vacationPdf,
   'proportional-vacation': proportionalVacationPdf,
   'thirteenth-salary': thirteenthSalaryPdf,
-  'proportional-thirteenth': proportionalThirteenthPdf
+  'proportional-thirteenth': proportionalThirteenthPdf,
+  'friendly-agreement': friendlyAgreementPdf,
+  'recommendation-letter': recommendationLetterPdf
 }
 
 const buildReceipt = ({

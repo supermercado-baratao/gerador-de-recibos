@@ -44,6 +44,10 @@ export const CompanyFields = () => {
           helperText={errors.name?.message}
           {...register('name')}
         />
+        <TextField
+          label="Nome Fantasia (opcional)"
+          {...register('tradeName')}
+        />
         <Controller
           control={control}
           name="cnpj"

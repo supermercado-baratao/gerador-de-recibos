@@ -1,12 +1,19 @@
 # Gerador de Recibos
 
-Aplicação para gerar recibos simplificados de salário, férias e décimo terceiro.
+Aplicação para gerar recibos simplificados de salário, férias e décimo terceiro, além de acordos amigáveis e cartas de recomendação.
 
 ![Preview](./.github/preview.gif)
 
 ## Recibos de vários meses
 
 No tipo de recibo **Salário (vários meses)**, escolha o mês inicial, o mês final e o dia do pagamento (ex.: dia 10, de junho a dezembro). Quando o dia cai no domingo, a data passa para segunda-feira, é antecipada para sábado ou é mantida, conforme a opção escolhida. A data e o salário de cada mês podem ser ajustados antes de gerar. O resultado é um único PDF, com um recibo por página, e cada recibo é salvo separadamente no histórico.
+
+## Acordo amigável e carta de recomendação
+
+Ficam no mesmo campo **Tipo de recibo**:
+
+- **Acordo Amigável**: informe a data e o valor recebido. O texto declara a quitação de férias, terço de férias, décimo terceiro e saldo de salário.
+- **Carta de Recomendação**: informe o tratamento (Sr. ou Sra.) e as datas de admissão e saída. O **Nome Fantasia**, cadastrado na página Empresa, aparece no cabeçalho quando preenchido.
 
 ## Tecnologias
 

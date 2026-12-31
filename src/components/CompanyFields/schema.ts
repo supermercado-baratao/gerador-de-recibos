@@ -5,6 +5,7 @@ const hasDigits = (length: number) => (value: string | undefined) =>
 
 export const companySchema = yup.object({
   name: yup.string().required('Nome da empresa é obrigatório'),
+  tradeName: yup.string().defined(),
   cnpj: yup
     .string()
     .required('CNPJ é obrigatório')
@@ -24,6 +25,7 @@ export type TCompanyForm = yup.InferType<typeof companySchema>
 
 export const companyDefaultValues: TCompanyForm = {
   name: '',
+  tradeName: '',
   cnpj: '',
   tel: '',
   street: '',

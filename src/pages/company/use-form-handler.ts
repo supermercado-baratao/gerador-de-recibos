@@ -10,7 +10,10 @@ export const useFormHandler = () => {
 
   const methods = useForm({
     resolver: yupResolver(companySchema),
-    defaultValues: company ? omitMetadata(company) : companyDefaultValues
+    defaultValues: {
+      ...companyDefaultValues,
+      ...(company && omitMetadata(company))
+    }
   })
 
   const onSubmit = methods.handleSubmit((data) => {

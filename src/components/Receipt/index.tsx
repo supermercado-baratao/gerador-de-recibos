@@ -6,9 +6,10 @@ import { Loader, Select, StepLayout } from '@/components'
 import type { TReceiptData, TReceiptType } from '@/models'
 import { openReceiptsPdf } from '@/pdf'
 import { useAlertStore, useAppStore } from '@/stores'
-import { TSalary } from '@/types'
+import type { TRecommendationLetter, TSalary } from '@/types'
 import { formatDate, omitMetadata } from '@/utils'
 
+import { FriendlyAgreement, RecommendationLetter } from './DocumentOptions'
 import {
   ProportionalThirteenth,
   ProportionalVacation,
@@ -17,12 +18,15 @@ import {
 } from './Options'
 import { SalaryBatch } from './SalaryBatch'
 import {
+  friendlyAgreementSchema,
   proportionalThirteenthSchema,
   proportionalVacationSchema,
+  recommendationLetterSchema,
   salaryOrThirteenthSchema,
   vacationSchema
 } from './schemas'
 import { selectItems } from './select-items'
+import { useDocumentForm } from './use-document-form'
 import { useReceiptForm } from './use-receipt-form'
 import { useSalaryBatch } from './use-salary-batch'
 
@@ -71,6 +75,7 @@ export const Receipt = ({
     handleLockClick
   } = useReceiptForm(option, salaries)
   const salaryBatch = useSalaryBatch(salaries)
+  const { agreement, letter, updateAgreement, updateLetter } = useDocumentForm()
 
   useEffect(() => {
     if (isError) {
@@ -218,6 +223,28 @@ export const Receipt = ({
       data: salaryBatch.rows.map(({ date, salary }) => ({ date, salary })),
       title: 'Recibo de Salário',
       component: <SalaryBatch {...salaryBatch} />
+    },
+    {
+      type: 'friendly-agreement',
+      schema: friendlyAgreementSchema,
+      data: agreement,
+      title: 'Acordo Amigável',
+      component: (
+        <FriendlyAgreement
+          agreement={agreement}
+          updateAgreement={updateAgreement}
+        />
+      )
+    },
+    {
+      type: 'recommendation-letter',
+      schema: recommendationLetterSchema,
+      // O tratamento vazio é barrado pelo schema
+      data: letter as TRecommendationLetter,
+      title: 'Carta de Recomendação',
+      component: (
+        <RecommendationLetter letter={letter} updateLetter={updateLetter} />
+      )
     }
   ]
 

@@ -2,8 +2,10 @@ import { Timestamp } from 'firebase/firestore'
 
 import type {
   TCreateData,
+  TFriendlyAgreementReceipt,
   TProportionalThirteenthReceipt,
   TProportionalVacationReceipt,
+  TRecommendationLetter,
   TSalaryOrTThirteenthReceipt,
   TVacationReceipt
 } from '@/types'
@@ -17,12 +19,16 @@ export type TReceiptType =
   | 'proportional-vacation'
   | 'thirteenth-salary'
   | 'proportional-thirteenth'
+  | 'friendly-agreement'
+  | 'recommendation-letter'
 
 export type TReceiptData =
   | TSalaryOrTThirteenthReceipt
   | TVacationReceipt
   | TProportionalVacationReceipt
   | TProportionalThirteenthReceipt
+  | TFriendlyAgreementReceipt
+  | TRecommendationLetter
 
 export type TReceipt = {
   id: string
