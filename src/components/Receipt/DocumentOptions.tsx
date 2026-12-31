@@ -1,8 +1,15 @@
-import { Box, FormControl, InputLabel } from '@mui/material'
+import {
+  Box,
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  FormGroup,
+  InputLabel
+} from '@mui/material'
 
 import { InputCurrency, InputDate, Select } from '@/components'
 import * as GS from '@/styles'
-import type { TTreatment } from '@/types'
+import { agreementItems, type TAgreementItem, type TTreatment } from '@/types'
 import { formatCurrencyToNumber } from '@/utils'
 
 import { getEndDateError } from './date'
@@ -14,8 +21,15 @@ const treatmentItems: { name: string; value: TTreatment }[] = [
   { name: 'Sra.', value: 'Sra.' }
 ]
 
+const agreementLabels: Record<TAgreementItem, string> = {
+  férias: 'Férias',
+  'terço de férias': 'Terço de Férias',
+  'décimo terceiro salário': 'Décimo Terceiro Salário',
+  'saldo de salário': 'Saldo de Salário'
+}
+
 export const FriendlyAgreement = ({
-  agreement: { date, amount },
+  agreement: { date, amount, items },
   updateAgreement
 }: Pick<TDocumentForm, 'agreement' | 'updateAgreement'>) => (
   <FormControl fullWidth sx={S.Wrapper}>
@@ -33,6 +47,30 @@ export const FriendlyAgreement = ({
         updateAgreement({ amount: formatCurrencyToNumber(e.target.value) })
       }
     />
+    <Box component="fieldset" sx={GS.Fieldset}>
+      <legend>Itens do acordo</legend>
+      <FormGroup>
+        {agreementItems.map((item) => (
+          <FormControlLabel
+            key={item}
+            label={agreementLabels[item]}
+            control={
+              <Checkbox
+                checked={items.includes(item)}
+                onChange={(_, checked) =>
+                  updateAgreement({
+                    // Mantém a ordem original, usada no texto do PDF
+                    items: agreementItems.filter((other) =>
+                      other === item ? checked : items.includes(other)
+                    )
+                  })
+                }
+              />
+            }
+          />
+        ))}
+      </FormGroup>
+    </Box>
   </FormControl>
 )
 

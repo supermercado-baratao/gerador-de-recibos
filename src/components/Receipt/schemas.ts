@@ -84,7 +84,11 @@ export const friendlyAgreementSchema = yup.object().shape({
   amount: yup
     .number()
     .required('Valor recebido é obrigatório')
-    .moreThan(0, 'Valor recebido deve ser maior que 0')
+    .moreThan(0, 'Valor recebido deve ser maior que 0'),
+  items: yup
+    .array()
+    .required('Selecione ao menos um item do acordo')
+    .min(1, 'Selecione ao menos um item do acordo')
 })
 
 export const recommendationLetterSchema = yup.object().shape({

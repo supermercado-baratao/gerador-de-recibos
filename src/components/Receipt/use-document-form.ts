@@ -1,8 +1,14 @@
 import { useState } from 'react'
 
-import type { TFriendlyAgreementReceipt, TTreatment } from '@/types'
+import {
+  agreementItems,
+  type TFriendlyAgreementReceipt,
+  type TTreatment
+} from '@/types'
 
 import { currentDate } from './date'
+
+type TFriendlyAgreementForm = Required<TFriendlyAgreementReceipt>
 
 // Campos vazios até serem preenchidos: não há valor padrão confiável para eles
 type TRecommendationLetterForm = {
@@ -12,9 +18,10 @@ type TRecommendationLetterForm = {
 }
 
 export const useDocumentForm = () => {
-  const [agreement, setAgreement] = useState<TFriendlyAgreementReceipt>({
+  const [agreement, setAgreement] = useState<TFriendlyAgreementForm>({
     date: currentDate,
-    amount: 0
+    amount: 0,
+    items: [...agreementItems]
   })
   const [letter, setLetter] = useState<TRecommendationLetterForm>({
     date: '',
@@ -25,7 +32,7 @@ export const useDocumentForm = () => {
   return {
     agreement,
     letter,
-    updateAgreement: (changes: Partial<TFriendlyAgreementReceipt>) =>
+    updateAgreement: (changes: Partial<TFriendlyAgreementForm>) =>
       setAgreement((form) => ({ ...form, ...changes })),
     updateLetter: (changes: Partial<TRecommendationLetterForm>) =>
       setLetter((form) => ({ ...form, ...changes }))

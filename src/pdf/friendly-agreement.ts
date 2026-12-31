@@ -1,6 +1,6 @@
 import { TDocumentDefinitions } from 'pdfmake/interfaces'
 
-import { TFriendlyAgreementReceipt } from '@/types'
+import { agreementItems, TFriendlyAgreementReceipt } from '@/types'
 import { formatCurrency, formatDate, formatToExtensive } from '@/utils'
 
 import { docFooter, docHeader, docStyles, TDocHeader } from './partials'
@@ -12,9 +12,11 @@ export type TFriendlyAgreementPDF = {
 
 const bold = (text: string) => ({ text, bold: true })
 
+const listFormat = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
+
 export const friendlyAgreementPdf = ({
   header,
-  main: { amount, date }
+  main: { amount, date, items = [...agreementItems] }
 }: TFriendlyAgreementPDF): TDocumentDefinitions => ({
   content: [
     ...docHeader(header),
@@ -52,13 +54,11 @@ export const friendlyAgreementPdf = ({
                 ` (${formatToExtensive(amount)}), referente ao pagamento amigável acordado com meu empregador, `,
                 bold(header.company.name),
                 '. Este valor compreende o acerto de ',
-                bold('férias'),
-                ', ',
-                bold('terço de férias'),
-                ', ',
-                bold('décimo terceiro salário'),
-                ' e ',
-                bold('saldo de salário'),
+                ...listFormat
+                  .formatToParts(items)
+                  .map(({ type, value }) =>
+                    type === 'element' ? bold(value) : value
+                  ),
                 ', conforme acordo estabelecido entre as partes. Declaro estar ciente e de acordo com os termos deste pagamento, dando plena quitação dos valores recebidos.'
               ],
               alignment: 'justify',
